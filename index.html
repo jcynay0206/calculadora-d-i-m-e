@@ -1,453 +1,464 @@
-import React, { useState } from 'react';
-import { Shield, Home, Users, Car, DollarSign, TrendingUp, AlertCircle } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Insurance Needs Calculator — JCNay Vida Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--navy:#0a1a2a;--navy2:#12314d;--gold:#c9a86a;--gold-dark:#a07840;--cream:#faf7f2;--cream2:#f3eee7;--muted:#6b7280;--text:#1f2937;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;}
 
-export default function LifeInsuranceCalculator() {
-  // Información del proveedor
-  const [age, setAge] = useState(35);
-  const [annualIncome, setAnnualIncome] = useState(60000);
-  const [yearsToReplace, setYearsToReplace] = useState(10);
-  
-  // Deudas
-  const [mortgageBalance, setMortgageBalance] = useState(200000);
-  const [carLoans, setCarLoans] = useState(25000);
-  const [creditCards, setCreditCards] = useState(10000);
-  const [otherDebts, setOtherDebts] = useState(5000);
-  
-  // Gastos futuros
-  const [numChildren, setNumChildren] = useState(2);
-  const [collegePerChild, setCollegePerChild] = useState(50000);
-  const [funeralCosts, setFuneralCosts] = useState(15000);
-  const [emergencyFund, setEmergencyFund] = useState(30000);
-  
-  // Recursos existentes
-  const [currentSavings, setCurrentSavings] = useState(20000);
-  const [existingLifeInsurance, setExistingLifeInsurance] = useState(100000);
-  const [otherAssets, setOtherAssets] = useState(10000);
-  
-  // Gastos del hogar
-  const [monthlyExpenses, setMonthlyExpenses] = useState(4000);
-  const [incomeReplacement, setIncomeReplacement] = useState(70);
+/* NAV */
+.topbar{background:rgba(10,26,42,0.98);border-bottom:1px solid rgba(201,168,106,0.2);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.topbar-logo span{color:var(--gold);font-style:italic;}
+.back{font-size:12px;color:rgba(250,247,242,0.4);}
+.lang-toggle{display:flex;background:rgba(201,168,106,0.1);border:1px solid rgba(201,168,106,0.3);border-radius:50px;padding:3px;}
+.lang-btn{padding:4px 12px;border-radius:50px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:rgba(250,247,242,0.5);transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.lang-btn.active{background:var(--gold-dark);color:#fff;}
 
-  const calculateNeeds = () => {
-    // 1. Reemplazo de ingresos
-    const incomeNeeded = (annualIncome * (incomeReplacement / 100)) * yearsToReplace;
-    
-    // 2. Total de deudas
-    const totalDebts = mortgageBalance + carLoans + creditCards + otherDebts;
-    
-    // 3. Gastos futuros
-    const educationCosts = numChildren * collegePerChild;
-    const finalExpenses = funeralCosts + emergencyFund;
-    
-    // 4. Gastos de transición (6 meses de gastos)
-    const transitionExpenses = monthlyExpenses * 6;
-    
-    // 5. Total necesario
-    const totalNeeded = incomeNeeded + totalDebts + educationCosts + finalExpenses + transitionExpenses;
-    
-    // 6. Recursos disponibles
-    const totalAssets = currentSavings + existingLifeInsurance + otherAssets;
-    
-    // 7. Seguro adicional necesario
-    const insuranceGap = Math.max(0, totalNeeded - totalAssets);
-    
-    // 8. Costo mensual estimado (varía por edad y salud)
-    const costPer1000 = age < 30 ? 0.08 : age < 40 ? 0.12 : age < 50 ? 0.20 : 0.35;
-    const estimatedMonthlyCost = (insuranceGap / 1000) * costPer1000;
-    
-    return {
-      incomeNeeded,
-      totalDebts,
-      educationCosts,
-      finalExpenses,
-      transitionExpenses,
-      totalNeeded,
-      totalAssets,
-      insuranceGap,
-      estimatedMonthlyCost,
-      recommendedCoverage: Math.ceil(insuranceGap / 50000) * 50000 // Redondear a $50k
-    };
-  };
+/* HERO */
+.calc-hero{background:linear-gradient(140deg,#0a1a2a 0%,#0f3545 60%,#0a2218 100%);padding:64px 40px 56px;text-align:center;}
+.calc-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.calc-title{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,40px);color:var(--cream);line-height:1.2;margin:0 0 14px;}
+.calc-title em{font-style:italic;color:var(--gold);}
+.calc-sub{font-size:15px;color:rgba(250,247,242,0.6);max-width:600px;margin:0 auto;line-height:1.7;}
 
-  const results = calculateNeeds();
+/* MAIN LAYOUT */
+.calc-wrapper{max-width:1160px;margin:40px auto;padding:0 24px;}
+.calc-grid{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start;}
 
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat('es-ES', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(value);
-  };
+/* LEFT COLUMN — INPUTS */
+.input-col{display:flex;flex-direction:column;gap:20px;}
+.input-section{background:var(--cream);border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.input-section-header{padding:18px 24px;display:flex;align-items:center;gap:10px;}
+.ish-icon{font-size:20px;}
+.ish-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;}
+.input-section-body{padding:20px 24px 24px;}
+.input-header-income{background:linear-gradient(135deg,#0f3545,var(--navy));}
+.input-header-income .ish-title{color:var(--cream);}
+.input-header-debts{background:linear-gradient(135deg,rgba(231,76,60,0.15),rgba(231,76,60,0.05));border-bottom:2px solid rgba(231,76,60,0.2);}
+.input-header-debts .ish-title{color:#c0392b;}
+.input-header-future{background:linear-gradient(135deg,rgba(201,168,106,0.15),rgba(201,168,106,0.05));border-bottom:2px solid rgba(201,168,106,0.2);}
+.input-header-future .ish-title{color:var(--gold-dark);}
+.input-header-assets{background:linear-gradient(135deg,rgba(39,174,96,0.12),rgba(39,174,96,0.04));border-bottom:2px solid rgba(39,174,96,0.2);}
+.input-header-assets .ish-title{color:#27ae60;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12.5px;font-weight:700;color:var(--navy);}
+.field input{padding:11px 14px;border:1.5px solid var(--cream2);border-radius:9px;font-size:14px;color:var(--navy);background:#fff;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,0.15);}
+.field input[type="range"]{padding:4px 0;border:none;background:transparent;box-shadow:none;accent-color:var(--gold-dark);}
+.field-display{font-size:11px;color:var(--gold-dark);font-weight:700;margin-top:2px;}
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <Shield className="w-8 h-8 text-blue-600" />
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800">Calculadora de Seguro de Vida</h1>
-              <p className="text-gray-600 text-sm mt-1">Protege el futuro financiero de tu familia</p>
+/* RIGHT COLUMN — STICKY RESULTS */
+.results-col{position:sticky;top:80px;display:flex;flex-direction:column;gap:16px;}
+.result-main{background:var(--navy);border-radius:16px;padding:28px;border:1px solid rgba(201,168,106,0.25);box-shadow:0 16px 48px rgba(0,0,0,0.4);}
+.rm-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);margin-bottom:20px;}
+.rm-big{background:rgba(201,168,106,0.12);border:1px solid rgba(201,168,106,0.3);border-radius:12px;padding:18px 20px;margin-bottom:12px;}
+.rm-big-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--gold);margin-bottom:6px;}
+.rm-big-value{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--cream);}
+.rm-stat{background:rgba(255,255,255,0.05);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.rm-stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(250,247,242,0.45);margin-bottom:4px;}
+.rm-stat-value{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--cream);}
+.rm-stat-sub{font-size:11px;color:rgba(250,247,242,0.35);margin-top:2px;}
+
+/* BREAKDOWN */
+.breakdown-card{background:var(--cream);border-radius:14px;padding:20px 22px;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.bc-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);margin-bottom:14px;}
+.bc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--cream2);font-size:13px;}
+.bc-row:last-child{border-bottom:none;}
+.bc-label{color:var(--muted);}
+.bc-val{font-weight:700;color:var(--navy);}
+.bc-val.red{color:#e74c3c;}
+.bc-val.green{color:#27ae60;}
+.bc-val.blue{color:#2980b9;}
+.bc-val.gold{color:var(--gold-dark);}
+.bc-total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font-size:14px;font-weight:800;border-top:2px solid var(--cream2);margin-top:4px;}
+.bc-gap-row{background:rgba(41,128,185,0.08);border-radius:8px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;}
+
+/* SCENARIOS CARD */
+.scenarios-card{background:var(--cream);border-radius:14px;padding:20px 22px;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.sc-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);margin-bottom:14px;}
+.sc-row{background:#fff;border:1.5px solid var(--cream2);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.sc-row.recommended{border-color:var(--gold);background:rgba(201,168,106,0.06);}
+.sc-row-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;}
+.sc-row.recommended .sc-row-label{color:var(--gold-dark);}
+.sc-row-value{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--navy);}
+.sc-row-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* RECOMMENDATIONS */
+.recs-card{background:rgba(201,168,106,0.08);border:1px solid rgba(201,168,106,0.2);border-radius:14px;padding:18px 20px;}
+.recs-title{font-size:13px;font-weight:700;color:var(--gold-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.recs-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.recs-list li{font-size:12.5px;color:var(--muted);padding-left:16px;position:relative;line-height:1.5;}
+.recs-list li::before{content:'→';position:absolute;left:0;color:var(--gold-dark);font-weight:700;}
+
+/* CTA */
+.calc-cta{background:linear-gradient(140deg,#071828,#0a3d4a);padding:40px;text-align:center;margin-top:32px;border-radius:20px;}
+.calc-cta p{font-size:15px;color:rgba(250,247,242,0.65);margin-bottom:20px;line-height:1.7;}
+.btn-wa{display:inline-flex;align-items:center;gap:10px;padding:15px 36px;background:#25D366;color:#fff;font-weight:700;font-size:15px;border-radius:50px;text-decoration:none;box-shadow:0 8px 28px rgba(37,211,102,0.35);transition:transform 0.2s,box-shadow 0.2s;}
+.btn-wa:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(37,211,102,0.5);}
+
+/* FOOTER */
+.calc-footer{padding:20px 40px;text-align:center;}
+.calc-footer p{font-size:11px;color:rgba(250,247,242,0.2);line-height:1.7;}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .calc-grid{grid-template-columns:1fr;}
+  .results-col{position:static;}
+}
+@media(max-width:700px){
+  .topbar{padding:12px 20px;}
+  .calc-hero{padding:48px 20px 40px;}
+  .calc-wrapper{padding:0 16px;margin:24px auto;}
+  .field-grid{grid-template-columns:1fr;}
+  .calc-cta{padding:32px 20px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="https://seguros.azurewebstudio.com" class="topbar-logo">
+    <span class="back">← </span>JCNay <span>Vida</span> Team
+  </a>
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+  </div>
+</nav>
+
+<header class="calc-hero">
+  <div class="calc-eyebrow" data-i18n="eyebrow">Complete Life Insurance Needs Analysis</div>
+  <h1 class="calc-title" data-i18n="title">🛡️ How much life insurance<br><em>does your family actually need?</em></h1>
+  <p class="calc-sub" data-i18n="sub">Enter your real numbers — income, debts, future expenses, and existing assets — and get the exact coverage amount your family needs to be fully protected.</p>
+</header>
+
+<div class="calc-wrapper">
+  <div class="calc-grid">
+
+    <!-- LEFT: INPUTS -->
+    <div class="input-col">
+
+      <!-- INCOME -->
+      <div class="input-section">
+        <div class="input-section-header input-header-income">
+          <span class="ish-icon">👤</span>
+          <span class="ish-title" data-i18n="sec-income">Primary Earner Information</span>
+        </div>
+        <div class="input-section-body">
+          <div class="field-grid">
+            <div class="field">
+              <label data-i18n="lbl-age">Age: <strong id="ageDisplay">35</strong></label>
+              <input type="range" id="age" min="25" max="65" value="35" oninput="updateAge()">
             </div>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Panel Izquierdo - Inputs */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Información del Proveedor */}
-              <div className="bg-blue-50 rounded-lg p-5">
-                <h2 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Información del Proveedor Principal
-                </h2>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Edad: {age} años
-                    </label>
-                    <input
-                      type="range"
-                      min="25"
-                      max="65"
-                      value={age}
-                      onChange={(e) => setAge(Number(e.target.value))}
-                      className="w-full"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Ingreso Anual
-                    </label>
-                    <input
-                      type="number"
-                      value={annualIncome}
-                      onChange={(e) => setAnnualIncome(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Años de Ingreso a Reemplazar
-                    </label>
-                    <input
-                      type="number"
-                      value={yearsToReplace}
-                      onChange={(e) => setYearsToReplace(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      % de Ingreso a Reemplazar: {incomeReplacement}%
-                    </label>
-                    <input
-                      type="range"
-                      min="50"
-                      max="100"
-                      step="5"
-                      value={incomeReplacement}
-                      onChange={(e) => setIncomeReplacement(Number(e.target.value))}
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Deudas */}
-              <div className="bg-red-50 rounded-lg p-5">
-                <h2 className="text-lg font-semibold text-red-900 mb-4 flex items-center gap-2">
-                  <Home className="w-5 h-5" />
-                  Deudas Pendientes
-                </h2>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Saldo de Hipoteca
-                    </label>
-                    <input
-                      type="number"
-                      value={mortgageBalance}
-                      onChange={(e) => setMortgageBalance(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Préstamos de Autos
-                    </label>
-                    <input
-                      type="number"
-                      value={carLoans}
-                      onChange={(e) => setCarLoans(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Tarjetas de Crédito
-                    </label>
-                    <input
-                      type="number"
-                      value={creditCards}
-                      onChange={(e) => setCreditCards(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Otras Deudas
-                    </label>
-                    <input
-                      type="number"
-                      value={otherDebts}
-                      onChange={(e) => setOtherDebts(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Gastos Futuros */}
-              <div className="bg-purple-50 rounded-lg p-5">
-                <h2 className="text-lg font-semibold text-purple-900 mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  Gastos Futuros y Emergencias
-                </h2>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Número de Hijos
-                    </label>
-                    <input
-                      type="number"
-                      value={numChildren}
-                      onChange={(e) => setNumChildren(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Costo Universitario por Hijo
-                    </label>
-                    <input
-                      type="number"
-                      value={collegePerChild}
-                      onChange={(e) => setCollegePerChild(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Gastos Funerarios
-                    </label>
-                    <input
-                      type="number"
-                      value={funeralCosts}
-                      onChange={(e) => setFuneralCosts(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Fondo de Emergencia
-                    </label>
-                    <input
-                      type="number"
-                      value={emergencyFund}
-                      onChange={(e) => setEmergencyFund(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Gastos Mensuales del Hogar
-                    </label>
-                    <input
-                      type="number"
-                      value={monthlyExpenses}
-                      onChange={(e) => setMonthlyExpenses(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Recursos Existentes */}
-              <div className="bg-green-50 rounded-lg p-5">
-                <h2 className="text-lg font-semibold text-green-900 mb-4 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
-                  Recursos Financieros Existentes
-                </h2>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Ahorros Actuales
-                    </label>
-                    <input
-                      type="number"
-                      value={currentSavings}
-                      onChange={(e) => setCurrentSavings(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Seguro de Vida Existente
-                    </label>
-                    <input
-                      type="number"
-                      value={existingLifeInsurance}
-                      onChange={(e) => setExistingLifeInsurance(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Otros Activos Líquidos
-                    </label>
-                    <input
-                      type="number"
-                      value={otherAssets}
-                      onChange={(e) => setOtherAssets(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                    />
-                  </div>
-                </div>
-              </div>
+            <div class="field">
+              <label data-i18n="lbl-income">Annual Income ($)</label>
+              <input type="number" id="annualIncome" value="60000" oninput="calculate()">
             </div>
-
-            {/* Panel Derecho - Resultados */}
-            <div className="space-y-6">
-              {/* Resultado Principal */}
-              <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl p-6 text-white sticky top-4">
-                <h2 className="text-xl font-bold mb-6">Análisis de Cobertura</h2>
-                
-                <div className="space-y-4">
-                  <div className="bg-white/20 backdrop-blur rounded-lg p-4">
-                    <p className="text-sm opacity-90 mb-1">Cobertura Recomendada</p>
-                    <p className="text-3xl font-bold">{formatCurrency(results.recommendedCoverage)}</p>
-                  </div>
-
-                  <div className="bg-white/20 backdrop-blur rounded-lg p-4">
-                    <p className="text-sm opacity-90 mb-1">Déficit de Seguro</p>
-                    <p className="text-2xl font-bold">{formatCurrency(results.insuranceGap)}</p>
-                  </div>
-
-                  <div className="bg-white/20 backdrop-blur rounded-lg p-4">
-                    <p className="text-sm opacity-90 mb-1">Costo Mensual Estimado</p>
-                    <p className="text-2xl font-bold">{formatCurrency(results.estimatedMonthlyCost)}</p>
-                    <p className="text-xs opacity-75 mt-1">Basado en edad y salud promedio</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Desglose de Necesidades */}
-              <div className="bg-gray-50 rounded-lg p-5">
-                <h3 className="font-semibold text-gray-800 mb-4">Desglose de Necesidades</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Reemplazo de Ingresos</span>
-                    <span className="font-semibold">{formatCurrency(results.incomeNeeded)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Total de Deudas</span>
-                    <span className="font-semibold text-red-600">{formatCurrency(results.totalDebts)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Educación ({numChildren} hijos)</span>
-                    <span className="font-semibold">{formatCurrency(results.educationCosts)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Gastos Finales</span>
-                    <span className="font-semibold">{formatCurrency(results.finalExpenses)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Período de Transición</span>
-                    <span className="font-semibold">{formatCurrency(results.transitionExpenses)}</span>
-                  </div>
-                  <div className="border-t pt-3 mt-3">
-                    <div className="flex justify-between font-bold">
-                      <span className="text-gray-800">Total Necesario</span>
-                      <span className="text-blue-600">{formatCurrency(results.totalNeeded)}</span>
-                    </div>
-                  </div>
-                  <div className="flex justify-between text-sm text-green-600">
-                    <span>Recursos Existentes</span>
-                    <span className="font-semibold">-{formatCurrency(results.totalAssets)}</span>
-                  </div>
-                  <div className="border-t pt-3 bg-blue-100 -mx-5 px-5 py-3 rounded">
-                    <div className="flex justify-between font-bold text-blue-900">
-                      <span>Seguro Adicional Necesario</span>
-                      <span>{formatCurrency(results.insuranceGap)}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Recomendaciones */}
-              <div className="bg-amber-50 border-2 border-amber-200 rounded-lg p-5">
-                <div className="flex items-start gap-2 mb-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
-                  <h3 className="font-semibold text-amber-900">Recomendaciones</h3>
-                </div>
-                <ul className="space-y-2 text-sm text-amber-800">
-                  <li>• Considera una póliza de término a {20 + (numChildren * 2)} años para cubrir hasta que los hijos sean independientes</li>
-                  <li>• Revisa tu cobertura anualmente o después de eventos importantes (nacimientos, compras grandes)</li>
-                  <li>• Complementa con seguro de vida del empleador si está disponible</li>
-                  <li>• Mantén un testamento actualizado y designa beneficiarios</li>
-                  <li>• Considera un seguro permanente para dejar un legado</li>
-                </ul>
-              </div>
-
-              {/* Escenarios */}
-              <div className="bg-indigo-50 rounded-lg p-5">
-                <h3 className="font-semibold text-indigo-900 mb-3">📊 Comparación de Coberturas</h3>
-                <div className="space-y-3 text-sm">
-                  <div className="bg-white p-3 rounded">
-                    <p className="font-medium text-gray-700">Cobertura Básica (10x ingresos)</p>
-                    <p className="text-xl font-bold text-gray-900">{formatCurrency(annualIncome * 10)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Cubre solo reemplazo de ingresos</p>
-                  </div>
-                  <div className="bg-white p-3 rounded border-2 border-indigo-500">
-                    <p className="font-medium text-indigo-700">Cobertura Recomendada</p>
-                    <p className="text-xl font-bold text-indigo-900">{formatCurrency(results.recommendedCoverage)}</p>
-                    <p className="text-xs text-indigo-600 mt-1">Protección completa para tu familia</p>
-                  </div>
-                  <div className="bg-white p-3 rounded">
-                    <p className="font-medium text-gray-700">Cobertura Premium (+ 25%)</p>
-                    <p className="text-xl font-bold text-gray-900">{formatCurrency(results.recommendedCoverage * 1.25)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Margen extra para imprevistos</p>
-                  </div>
-                </div>
-              </div>
+            <div class="field">
+              <label data-i18n="lbl-years-replace">Years of Income to Replace</label>
+              <input type="number" id="yearsToReplace" value="10" min="1" max="40" oninput="calculate()">
             </div>
-          </div>
-
-          {/* Nota Final */}
-          <div className="mt-8 p-5 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
-            <p className="text-sm text-blue-900">
-              <strong>Nota Importante:</strong> Esta calculadora proporciona una estimación general basada en tus circunstancias. El costo real del seguro puede variar según tu salud, estilo de vida, tipo de póliza y aseguradora. Te recomendamos consultar con un agente de seguros profesional para obtener cotizaciones específicas y asesoría personalizada. El seguro de vida es una decisión importante que debe tomarse considerando todos los aspectos de tu situación familiar y financiera.
-            </p>
+            <div class="field">
+              <label data-i18n="lbl-pct-replace">% of Income to Replace: <strong id="pctDisplay">70</strong>%</label>
+              <input type="range" id="incomeReplacement" min="50" max="100" step="5" value="70" oninput="updatePct()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-monthly-exp">Monthly Household Expenses ($)</label>
+              <input type="number" id="monthlyExpenses" value="4000" oninput="calculate()">
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+
+      <!-- DEBTS -->
+      <div class="input-section">
+        <div class="input-section-header input-header-debts">
+          <span class="ish-icon">🏦</span>
+          <span class="ish-title" data-i18n="sec-debts">Outstanding Debts</span>
+        </div>
+        <div class="input-section-body">
+          <div class="field-grid">
+            <div class="field">
+              <label data-i18n="lbl-mortgage">Mortgage Balance ($)</label>
+              <input type="number" id="mortgageBalance" value="200000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-car">Car Loans ($)</label>
+              <input type="number" id="carLoans" value="25000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-cards">Credit Cards ($)</label>
+              <input type="number" id="creditCards" value="10000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-other-debts">Other Debts ($)</label>
+              <input type="number" id="otherDebts" value="5000" oninput="calculate()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUTURE EXPENSES -->
+      <div class="input-section">
+        <div class="input-section-header input-header-future">
+          <span class="ish-icon">🎓</span>
+          <span class="ish-title" data-i18n="sec-future">Future Expenses</span>
+        </div>
+        <div class="input-section-body">
+          <div class="field-grid">
+            <div class="field">
+              <label data-i18n="lbl-children">Number of Children</label>
+              <input type="number" id="numChildren" value="2" min="0" max="10" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-college">College Cost per Child ($)</label>
+              <input type="number" id="collegePerChild" value="50000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-funeral">Final Expenses ($)</label>
+              <input type="number" id="funeralCosts" value="15000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-emergency">Emergency Fund ($)</label>
+              <input type="number" id="emergencyFund" value="30000" oninput="calculate()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXISTING ASSETS -->
+      <div class="input-section">
+        <div class="input-section-header input-header-assets">
+          <span class="ish-icon">💰</span>
+          <span class="ish-title" data-i18n="sec-assets">Existing Financial Resources</span>
+        </div>
+        <div class="input-section-body">
+          <div class="field-grid">
+            <div class="field">
+              <label data-i18n="lbl-savings">Current Savings ($)</label>
+              <input type="number" id="currentSavings" value="20000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-existing-ins">Existing Life Insurance ($)</label>
+              <input type="number" id="existingLifeInsurance" value="100000" oninput="calculate()">
+            </div>
+            <div class="field">
+              <label data-i18n="lbl-other-assets">Other Liquid Assets ($)</label>
+              <input type="number" id="otherAssets" value="10000" oninput="calculate()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end input-col -->
+
+    <!-- RIGHT: STICKY RESULTS -->
+    <div class="results-col">
+
+      <div class="result-main">
+        <div class="rm-title" data-i18n="rm-title">Coverage Analysis</div>
+        <div class="rm-big">
+          <div class="rm-big-label" data-i18n="rm-recommended">Recommended Coverage</div>
+          <div class="rm-big-value" id="recommendedCoverage">$0</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label" data-i18n="rm-gap">Insurance Gap</div>
+          <div class="rm-stat-value" id="insuranceGap">$0</div>
+          <div class="rm-stat-sub" data-i18n="rm-gap-sub">Additional coverage needed beyond existing assets</div>
+        </div>
+        <div class="rm-stat">
+          <div class="rm-stat-label" data-i18n="rm-monthly">Estimated Monthly Cost</div>
+          <div class="rm-stat-value" id="estimatedCost">$0</div>
+          <div class="rm-stat-sub" data-i18n="rm-monthly-sub">Based on your age — actual rates may vary</div>
+        </div>
+      </div>
+
+      <div class="breakdown-card">
+        <div class="bc-title" data-i18n="bc-title">Needs Breakdown</div>
+        <div class="bc-row"><span class="bc-label" data-i18n="bc-income">Income Replacement</span><span class="bc-val blue" id="bc-income">$0</span></div>
+        <div class="bc-row"><span class="bc-label" data-i18n="bc-debts">Total Debts</span><span class="bc-val red" id="bc-debts">$0</span></div>
+        <div class="bc-row"><span class="bc-label" id="bc-edu-lbl" data-i18n="bc-edu">Education (2 children)</span><span class="bc-val" id="bc-edu">$0</span></div>
+        <div class="bc-row"><span class="bc-label" data-i18n="bc-final">Final Expenses</span><span class="bc-val" id="bc-final">$0</span></div>
+        <div class="bc-row"><span class="bc-label" data-i18n="bc-transition">Transition Period (6 mo)</span><span class="bc-val" id="bc-transition">$0</span></div>
+        <div class="bc-total-row"><span data-i18n="bc-total">Total Needed</span><span class="bc-val blue" id="bc-total">$0</span></div>
+        <div class="bc-row"><span class="bc-label" data-i18n="bc-assets">Existing Resources</span><span class="bc-val green" id="bc-assets">$0</span></div>
+        <div class="bc-gap-row"><span data-i18n="bc-additional">Additional Insurance Needed</span><span class="bc-val blue" id="bc-additional">$0</span></div>
+      </div>
+
+      <div class="scenarios-card">
+        <div class="sc-title" data-i18n="sc-title">Coverage Options</div>
+        <div class="sc-row">
+          <div class="sc-row-label" data-i18n="sc-basic">Basic (10× income)</div>
+          <div class="sc-row-value" id="sc-basic">$0</div>
+          <div class="sc-row-sub" data-i18n="sc-basic-sub">Income replacement only</div>
+        </div>
+        <div class="sc-row recommended">
+          <div class="sc-row-label" data-i18n="sc-recommended">✦ Recommended</div>
+          <div class="sc-row-value" id="sc-recommended">$0</div>
+          <div class="sc-row-sub" data-i18n="sc-recommended-sub">Complete family protection</div>
+        </div>
+        <div class="sc-row">
+          <div class="sc-row-label" data-i18n="sc-premium">Premium (+25%)</div>
+          <div class="sc-row-value" id="sc-premium">$0</div>
+          <div class="sc-row-sub" data-i18n="sc-premium-sub">Extra buffer for the unexpected</div>
+        </div>
+      </div>
+
+      <div class="recs-card">
+        <div class="recs-title">💡 <span data-i18n="recs-title">Recommendations</span></div>
+        <ul class="recs-list" id="recs-list">
+          <li data-i18n="rec-1">Review your coverage annually or after major life events</li>
+          <li data-i18n="rec-2">Consider a permanent policy (IUL) to also build tax-free wealth</li>
+          <li data-i18n="rec-3">Keep your beneficiaries and will up to date</li>
+          <li data-i18n="rec-4">Employer coverage typically isn't enough — own your policy</li>
+        </ul>
+      </div>
+
+    </div><!-- end results-col -->
+  </div><!-- end calc-grid -->
+
+  <div class="calc-cta">
+    <p data-i18n="cta-text">These numbers tell you exactly what your family needs. Now let's find the right policy — whether it's term, whole life, or an IUL that also builds your wealth. I'll walk you through every option with no pressure.</p>
+    <a href="https://wa.me/19086774196?text=Hi%20Yunersy,%20I%20used%20the%20life%20insurance%20needs%20calculator%20and%20want%20to%20find%20the%20right%20policy%20for%20my%20family." class="btn-wa" target="_blank">
+      <span>💬</span> <span data-i18n="cta-btn">Find my perfect policy — free consultation</span>
+    </a>
+  </div>
+</div>
+
+<div class="calc-footer">
+  <p data-i18n="footer">*Estimates are based on general financial planning guidelines and your inputs. Actual insurance costs vary by health, lifestyle, insurer, and policy type. This calculator does not constitute financial advice. JCNay Vida Team · Licensed Agent NJ #3003419400 · FL #G365745</p>
+</div>
+
+<script>
+const T = {
+  en:{
+    "eyebrow":"Complete Life Insurance Needs Analysis",
+    "title":"🛡️ How much life insurance<br><em>does your family actually need?</em>",
+    "sub":"Enter your real numbers — income, debts, future expenses, and existing assets — and get the exact coverage amount your family needs to be fully protected.",
+    "sec-income":"Primary Earner Information","sec-debts":"Outstanding Debts","sec-future":"Future Expenses","sec-assets":"Existing Financial Resources",
+    "lbl-age":"Age: ","lbl-income":"Annual Income ($)","lbl-years-replace":"Years of Income to Replace","lbl-pct-replace":"% of Income to Replace: ",
+    "lbl-monthly-exp":"Monthly Household Expenses ($)","lbl-mortgage":"Mortgage Balance ($)","lbl-car":"Car Loans ($)","lbl-cards":"Credit Cards ($)","lbl-other-debts":"Other Debts ($)",
+    "lbl-children":"Number of Children","lbl-college":"College Cost per Child ($)","lbl-funeral":"Final Expenses ($)","lbl-emergency":"Emergency Fund ($)",
+    "lbl-savings":"Current Savings ($)","lbl-existing-ins":"Existing Life Insurance ($)","lbl-other-assets":"Other Liquid Assets ($)",
+    "rm-title":"Coverage Analysis","rm-recommended":"Recommended Coverage","rm-gap":"Insurance Gap","rm-gap-sub":"Additional coverage needed beyond existing assets",
+    "rm-monthly":"Estimated Monthly Cost","rm-monthly-sub":"Based on your age — actual rates may vary",
+    "bc-title":"Needs Breakdown","bc-income":"Income Replacement","bc-debts":"Total Debts","bc-edu":"Education ({n} children)","bc-final":"Final Expenses","bc-transition":"Transition Period (6 mo)","bc-total":"Total Needed","bc-assets":"Existing Resources","bc-additional":"Additional Insurance Needed",
+    "sc-title":"Coverage Options","sc-basic":"Basic (10× income)","sc-basic-sub":"Income replacement only","sc-recommended":"✦ Recommended","sc-recommended-sub":"Complete family protection","sc-premium":"Premium (+25%)","sc-premium-sub":"Extra buffer for the unexpected",
+    "recs-title":"Recommendations","rec-1":"Review coverage annually or after major life events","rec-2":"Consider a permanent IUL to also build tax-free wealth","rec-3":"Keep beneficiaries and will up to date","rec-4":"Employer coverage typically isn't enough — own your policy",
+    "cta-text":"These numbers tell you exactly what your family needs. Now let's find the right policy — term, whole life, or an IUL that also builds your wealth. I'll walk you through every option with no pressure.",
+    "cta-btn":"Find my perfect policy — free consultation",
+    "footer":"*Estimates based on general financial planning guidelines. Actual insurance costs vary by health, lifestyle, insurer, and policy type. Not financial advice. JCNay Vida Team · NJ #3003419400 · FL #G365745"
+  },
+  es:{
+    "eyebrow":"Análisis Completo de Necesidades de Seguro de Vida",
+    "title":"🛡️ ¿Cuánto seguro de vida<br><em>necesita realmente tu familia?</em>",
+    "sub":"Ingresa tus números reales — ingresos, deudas, gastos futuros y activos existentes — y obtén el monto exacto de cobertura que necesita tu familia para estar completamente protegida.",
+    "sec-income":"Información del Proveedor Principal","sec-debts":"Deudas Pendientes","sec-future":"Gastos Futuros","sec-assets":"Recursos Financieros Existentes",
+    "lbl-age":"Edad: ","lbl-income":"Ingreso Anual ($)","lbl-years-replace":"Años de Ingreso a Reemplazar","lbl-pct-replace":"% de Ingreso a Reemplazar: ",
+    "lbl-monthly-exp":"Gastos Mensuales del Hogar ($)","lbl-mortgage":"Saldo de Hipoteca ($)","lbl-car":"Préstamos de Auto ($)","lbl-cards":"Tarjetas de Crédito ($)","lbl-other-debts":"Otras Deudas ($)",
+    "lbl-children":"Número de Hijos","lbl-college":"Costo Universitario por Hijo ($)","lbl-funeral":"Gastos Finales ($)","lbl-emergency":"Fondo de Emergencia ($)",
+    "lbl-savings":"Ahorros Actuales ($)","lbl-existing-ins":"Seguro de Vida Existente ($)","lbl-other-assets":"Otros Activos Líquidos ($)",
+    "rm-title":"Análisis de Cobertura","rm-recommended":"Cobertura Recomendada","rm-gap":"Déficit de Seguro","rm-gap-sub":"Cobertura adicional necesaria más allá de tus activos existentes",
+    "rm-monthly":"Costo Mensual Estimado","rm-monthly-sub":"Basado en tu edad — las tarifas reales pueden variar",
+    "bc-title":"Desglose de Necesidades","bc-income":"Reemplazo de Ingresos","bc-debts":"Total de Deudas","bc-edu":"Educación ({n} hijos)","bc-final":"Gastos Finales","bc-transition":"Período de Transición (6 meses)","bc-total":"Total Necesario","bc-assets":"Recursos Existentes","bc-additional":"Seguro Adicional Necesario",
+    "sc-title":"Opciones de Cobertura","sc-basic":"Básica (10× ingresos)","sc-basic-sub":"Solo reemplazo de ingresos","sc-recommended":"✦ Recomendada","sc-recommended-sub":"Protección completa para tu familia","sc-premium":"Premium (+25%)","sc-premium-sub":"Margen extra para imprevistos",
+    "recs-title":"Recomendaciones","rec-1":"Revisa tu cobertura anualmente o después de eventos importantes","rec-2":"Considera una póliza IUL permanente para también construir riqueza libre de impuestos","rec-3":"Mantén beneficiarios y testamento actualizados","rec-4":"La cobertura del empleador generalmente no es suficiente — ten tu propia póliza",
+    "cta-text":"Estos números te dicen exactamente lo que necesita tu familia. Ahora encontremos la póliza correcta — término, vida entera o un IUL que también construya tu riqueza. Te explico cada opción sin presiones.",
+    "cta-btn":"Encontrar mi póliza ideal — consulta gratuita",
+    "footer":"*Estimaciones basadas en guías generales de planificación financiera. Los costos reales varían por salud, estilo de vida, aseguradora y tipo de póliza. No constituye asesoría financiera. JCNay Vida Team · NJ #3003419400 · FL #G365745"
+  }
+};
+
+function setLang(lang) {
+  document.documentElement.lang = lang;
+  localStorage.setItem('jcnay-calc-lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (!T[lang][k]) return;
+    const n = parseInt(document.getElementById('numChildren')?.value)||2;
+    el.innerHTML = T[lang][k].replace('{n}', n);
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  calculate();
 }
+
+function updateAge() {
+  const v = document.getElementById('age').value;
+  document.getElementById('ageDisplay').textContent = v;
+  calculate();
+}
+
+function updatePct() {
+  const v = document.getElementById('incomeReplacement').value;
+  document.getElementById('pctDisplay').textContent = v;
+  calculate();
+}
+
+function fmt(n) { return '$' + Math.max(0, Math.round(n)).toLocaleString('en-US'); }
+
+function calculate() {
+  const lang = document.documentElement.lang || 'en';
+  const age    = parseInt(document.getElementById('age').value)||35;
+  const income = parseFloat(document.getElementById('annualIncome').value)||0;
+  const years  = parseFloat(document.getElementById('yearsToReplace').value)||10;
+  const pct    = parseFloat(document.getElementById('incomeReplacement').value)||70;
+  const monthly= parseFloat(document.getElementById('monthlyExpenses').value)||0;
+  const mortgage=parseFloat(document.getElementById('mortgageBalance').value)||0;
+  const car    = parseFloat(document.getElementById('carLoans').value)||0;
+  const cards  = parseFloat(document.getElementById('creditCards').value)||0;
+  const other  = parseFloat(document.getElementById('otherDebts').value)||0;
+  const children=parseInt(document.getElementById('numChildren').value)||0;
+  const college= parseFloat(document.getElementById('collegePerChild').value)||0;
+  const funeral= parseFloat(document.getElementById('funeralCosts').value)||0;
+  const emergency=parseFloat(document.getElementById('emergencyFund').value)||0;
+  const savings= parseFloat(document.getElementById('currentSavings').value)||0;
+  const existing=parseFloat(document.getElementById('existingLifeInsurance').value)||0;
+  const assets = parseFloat(document.getElementById('otherAssets').value)||0;
+
+  const incomeNeeded   = income * (pct/100) * years;
+  const totalDebts     = mortgage + car + cards + other;
+  const eduCosts       = children * college;
+  const finalExp       = funeral + emergency;
+  const transition     = monthly * 6;
+  const totalNeeded    = incomeNeeded + totalDebts + eduCosts + finalExp + transition;
+  const totalAssets    = savings + existing + assets;
+  const gap            = Math.max(0, totalNeeded - totalAssets);
+  const recov          = Math.ceil(gap / 50000) * 50000;
+  const costPer1000    = age<30?0.08:age<40?0.12:age<50?0.20:0.35;
+  const estMonthly     = (gap/1000)*costPer1000;
+
+  document.getElementById('recommendedCoverage').textContent = fmt(recov);
+  document.getElementById('insuranceGap').textContent        = fmt(gap);
+  document.getElementById('estimatedCost').textContent       = fmt(estMonthly) + '/mo';
+  document.getElementById('bc-income').textContent           = fmt(incomeNeeded);
+  document.getElementById('bc-debts').textContent            = fmt(totalDebts);
+  document.getElementById('bc-edu').textContent              = fmt(eduCosts);
+  document.getElementById('bc-final').textContent            = fmt(finalExp);
+  document.getElementById('bc-transition').textContent       = fmt(transition);
+  document.getElementById('bc-total').textContent            = fmt(totalNeeded);
+  document.getElementById('bc-assets').textContent           = '-' + fmt(totalAssets);
+  document.getElementById('bc-additional').textContent       = fmt(gap);
+  document.getElementById('sc-basic').textContent            = fmt(income * 10);
+  document.getElementById('sc-recommended').textContent      = fmt(recov);
+  document.getElementById('sc-premium').textContent          = fmt(recov * 1.25);
+
+  // Update edu label with child count
+  const eduEl = document.getElementById('bc-edu-lbl');
+  if (eduEl) {
+    const key = T[lang]['bc-edu'] || 'Education ({n} children)';
+    eduEl.innerHTML = key.replace('{n}', children);
+  }
+}
+
+const _lang = localStorage.getItem('jcnay-calc-lang') || 'en';
+document.addEventListener('DOMContentLoaded', () => { setLang(_lang); calculate(); });
+</script>
+</body>
+</html>
